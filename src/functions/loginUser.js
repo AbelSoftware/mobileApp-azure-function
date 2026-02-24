@@ -3,9 +3,18 @@ const jwt = require('jsonwebtoken');
 const connectDB = require('../../shared/db');
 const User = require('../../models/User');
 
+const versionInfo = {
+  versionName: process.env.VERSION_NAME,
+  versionCode: process.env.VERSION_CODE,
+  apkLink: process.env.APK_LINK
+};
+
 app.http('loginUser', {
   methods: ['POST'],
   authLevel: 'anonymous',
+
+
+
   handler: async (request, context) => {
     await connectDB();
 
@@ -70,7 +79,8 @@ app.http('loginUser', {
           status: 200,
           msg: msg ? msg : 'Login successful',
           token,
-          user: payload.user
+          user: payload.user,
+          appInfo: versionInfo
         }
       };
     } catch (err) {

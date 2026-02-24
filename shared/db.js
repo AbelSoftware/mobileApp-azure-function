@@ -11,6 +11,8 @@ async function connectDB() {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(process.env.MONGO_URI);
+    console.log("Mongo URI:", process.env.MONGO_URI ? "Loaded" : "Missing");
+
   }
 
   cached.conn = await cached.promise;

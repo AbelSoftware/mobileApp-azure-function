@@ -1,7 +1,7 @@
 const { app } = require('@azure/functions');
 const connectDB = require('../../shared/db');
 const User = require('../../models/User');
-const auth = require('../../middleware/auth');
+//const auth = require('../../middleware/auth');
 
 app.http('getUsers', {
   methods: ['GET'],
@@ -12,24 +12,24 @@ app.http('getUsers', {
 
     try {
       // 🔐 Auth check
-      const authResult = await auth(request);
+      // const authResult = await auth(request);
 
-      if (authResult.error) {
-        return {
-          status: authResult.error.status,
-          jsonBody: { msg: authResult.error.msg }
-        };
-      }
+      // if (authResult.error) {
+      //   return {
+      //     status: authResult.error.status,
+      //     jsonBody: { msg: authResult.error.msg }
+      //   };
+      // }
 
-      const user = authResult.user;
+      // const user = authResult.user;
 
       // 🛑 Role check
-      if (user.role !== 'Admin') {
-        return {
-          status: 403,
-          jsonBody: { status: 403, msg: 'Access denied' }
-        };
-      }
+      // if (user.role !== 'Admin') {
+      //   return {
+      //     status: 403,
+      //     jsonBody: { status: 403, msg: 'Access denied' }
+      //   };
+      // }
 
       // 📦 Fetch users
       const users = await User.find().select('-password -__v');

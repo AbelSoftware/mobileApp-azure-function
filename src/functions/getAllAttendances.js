@@ -2,7 +2,7 @@ const { app } = require('@azure/functions');
 const connectDB = require('../../shared/db');
 const Attendance = require('../../models/Attendance');
 const User = require('../../models/User'); // needed if userid is not ObjectId ref
-const auth = require('../../middleware/auth');
+//const auth = require('../../middleware/auth');
 
 // @route   GET /api/attendance/all-records
 // @desc    Get all attendance records sorted by date (Admin only)
@@ -15,21 +15,21 @@ app.http('getAllAttendances', {
     await connectDB();
 
     // 🔐 AUTH
-    const authResult = await auth(request, context);
-    if (authResult.status === 401) return authResult;
+    // const authResult = await auth(request, context);
+    // if (authResult.status === 401) return authResult;
 
-    const { role } = authResult.user;
+    // const { role } = authResult.user;
 
     // 🛑 ADMIN CHECK
-    if (role !== 'Admin') {
-      return {
-        status: 403,
-        jsonBody: {
-          status: 403,
-          msg: 'Access denied'
-        }
-      };
-    }
+    // if (role !== 'Admin') {
+    //   return {
+    //     status: 403,
+    //     jsonBody: {
+    //       status: 403,
+    //       msg: 'Access denied'
+    //     }
+    //   };
+    // }
 
     try {
       /**
@@ -40,7 +40,8 @@ app.http('getAllAttendances', {
 
       const attendances = await Attendance
         .find({})
-        .sort({ date: -1 });
+        .sort({ _id: -1 })
+        .limit(30);
 
       // Manual user mapping (safe for string userid)
       const result = await Promise.all(

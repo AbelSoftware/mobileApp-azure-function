@@ -7,20 +7,35 @@ app.http('getAllAttendancesByUser', {
   methods: ['GET'],
   authLevel: 'anonymous',
   handler: async (request, context) => {
-    await connectDB();
-
-    // 🔐 AUTH
-    const authResult = await auth(request, context);
-    if (authResult.status === 401) return authResult;
-
-    const { userid } = authResult.user;
 
     try {
+      await connectDB();
+
+      // 🔐 AUTH
+      const authResult = await auth(request);
+
+      if (authResult.error) {
+        return {
+          status: 401,
+          jsonBody: authResult.error
+        };
+      }
+
+      const userid = authResult.user?.userid;
+
+      if (!userid) {
+        return {
+          status: 401,
+          jsonBody: { msg: "User ID missing in token" }
+        };
+      }
+
       const attendances = await Attendance
         .find({ userid })
-        .sort({ date: -1 });
+        .sort({ _id: -1 })
+        .limit(30);
 
-      if (!attendances || attendances.length === 0) {
+      if (!attendances.length) {
         return {
           status: 404,
           jsonBody: {
@@ -37,11 +52,12 @@ app.http('getAllAttendancesByUser', {
           attendances
         }
       };
+
     } catch (err) {
-      context.log(err.message);
+      context.log("ERROR:", err);
       return {
         status: 500,
-        jsonBody: { msg: "Server error" }
+        jsonBody: { msg: "Server error", error: err.message }
       };
     }
   }

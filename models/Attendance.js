@@ -7,7 +7,7 @@ const attendanceSchema = new mongoose.Schema({
   },
   deviceID: {
     type: String,
-    required: false,
+    required: true,
   },
   present: {
     lat: Number,
